@@ -1,0 +1,4 @@
+# Reportes y notas de alumnos: nunca al repositorio
+samurais-reporte-*.json
+samurais-notas*.csv
+resultados/
