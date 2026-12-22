@@ -29,3 +29,28 @@ window.rangoDe = function (prog) {
   return r;
 };
 window.nivelJugador = function (xp) { return Math.floor(xp / 150) + 1; };
+
+/* Cursos: el profesor crea un curso en su panel y entrega a los alumnos un código (o enlace) que lleva
+   el nombre del curso y el correo del profesor. Las listas de alumnos NUNCA viajan en el código. */
+window.CURSOS = {
+  nuevoId: function () { return Math.random().toString(36).slice(2, 8); },
+  codificar: function (o) {
+    return 'CSB' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  },
+  /* Acepta el código solo o el enlace completo (?curso=...). Devuelve {i,c,t,n} o null. */
+  decodificar: function (s) {
+    try {
+      s = (s || '').trim();
+      if (s.indexOf('curso=') >= 0) s = s.split('curso=')[1].split('&')[0];
+      if (s.indexOf('CSB') !== 0) return null;
+      var b = s.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      var o = JSON.parse(decodeURIComponent(escape(atob(b))));
+      return o && o.i && o.c && /@/.test(o.t || '') ? o : null;
+    } catch (e) { return null; }
+  },
+  deUrl: function () {
+    var m = /[?&]curso=([^&#]+)/.exec(location.search);
+    return m ? CURSOS.decodificar(m[1]) : null;
+  }
+};

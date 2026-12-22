@@ -65,6 +65,7 @@
 
   /* ---------- pantalla de entrada ---------- */
   function entrada() {
+    var cu = CURSOS.deUrl(); if (cu) { try { localStorage.setItem('samurais8_curso_pend', JSON.stringify(cu)); } catch (e) {} }
     limpiar(); Store.salir(); P = null;
     app.appendChild(h('div', { class: 'hero-title' }, [
       h('div', { class: 'sun' }),
@@ -109,16 +110,40 @@
       if (!perf.curso) return pedirCurso(); else inicio();
     }).catch(function (e) { msg.textContent = 'No se pudo entrar: ' + e.message; msg.className = 'error'; });
   }
+  /* Campo de curso: código del profesor (o enlace) o, si no tiene, el nombre del curso. */
+  function campoCurso(actual) {
+    var pend = CURSOS.deUrl() || (function () { try { return JSON.parse(localStorage.getItem('samurais8_curso_pend')); } catch (e) { return null; } })();
+    var cod = h('input', { type: 'text', placeholder: 'Pega aquí el código o enlace de tu curso', autocomplete: 'off' });
+    var libre = h('input', { type: 'text', placeholder: 'Por ejemplo 8°A', autocomplete: 'off' });
+    var info = h('p', { class: 'muted small' });
+    if (pend) { cod.value = CURSOS.codificar(pend); }
+    function leer() {
+      var c = CURSOS.decodificar(cod.value);
+      info.textContent = c ? '✔ Curso ' + c.c + (c.n ? ' · profesor/a ' + c.n : '') : (cod.value.trim() ? 'Ese código no es válido.' : '');
+      info.className = c || !cod.value.trim() ? 'muted small' : 'error';
+      return c;
+    }
+    cod.addEventListener('input', leer);
+    var el = h('div', {}, [h('label', {}, ['Código de curso (te lo da tu profesor) ', cod]), info,
+      h('label', {}, ['Si no tienes código, escribe tu curso ', libre])]);
+    leer();
+    return { el: el, valor: function () {
+      var c = CURSOS.decodificar(cod.value);
+      if (c) return { curso: c.c, info: c };
+      if (cod.value.trim()) return { error: 'El código de curso no es válido.' };
+      if (libre.value.trim().length >= 2) return { curso: libre.value.trim(), info: null };
+      return { error: 'Escribe el código de tu curso o el nombre de tu curso.' };
+    } };
+  }
   function pedirCurso() {
     limpiar();
-    var curso = h('input', { type: 'text', placeholder: 'Por ejemplo 8°A' });
-    var err = h('p', { class: 'error' });
+    var cc = campoCurso(), err = h('p', { class: 'error' });
     app.appendChild(h('div', { class: 'panel' }, [
       h('h2', {}, ['¡Bienvenido, ' + Store.perfil().nombre.split(' ')[0] + '!']),
-      h('label', {}, ['¿En qué curso estás? ', curso]), err,
+      cc.el, err,
       h('button', { class: 'btn', onclick: function () {
-        if (curso.value.trim().length < 2) { err.textContent = 'Escribe tu curso.'; return; }
-        Store.actualizarPerfil(Store.id(), { curso: curso.value.trim() }); inicio();
+        var v = cc.valor(); if (v.error) { err.textContent = v.error; return; }
+        Store.actualizarPerfil(Store.id(), { curso: v.curso, cursoInfo: v.info }); inicio();
       } }, ['Entrar al dojo'])
     ]));
   }
@@ -126,17 +151,19 @@
   function nuevoPerfil() {
     limpiar();
     var nombre = h('input', { type: 'text', placeholder: 'Nombre y apellido', autocomplete: 'off' });
-    var curso = h('input', { type: 'text', placeholder: 'Curso (por ejemplo 8°A)', autocomplete: 'off' });
+    var cc = campoCurso();
     var err = h('p', { class: 'error' });
     app.appendChild(h('div', { class: 'panel' }, [
       h('h2', {}, ['Nuevo samurái']),
-      h('label', {}, ['Nombre ', nombre]), h('label', {}, ['Curso ', curso]), err,
+      h('label', {}, ['Nombre ', nombre]), cc.el, err,
       h('div', { class: 'row' }, [
         h('button', { class: 'btn ghost', onclick: entrada }, ['Volver']),
         h('button', { class: 'btn', onclick: function () {
-          if (nombre.value.trim().length < 3 || curso.value.trim().length < 2) { err.textContent = 'Completa tu nombre y tu curso.'; return; }
+          var v = cc.valor();
+          if (nombre.value.trim().length < 3) { err.textContent = 'Escribe tu nombre y apellido.'; return; }
+          if (v.error) { err.textContent = v.error; return; }
           var id = 'l_' + Date.now().toString(36);
-          Store.crear({ id: id, nombre: nombre.value.trim(), curso: curso.value.trim(), creado: Date.now() });
+          Store.crear({ id: id, nombre: nombre.value.trim(), curso: v.curso, cursoInfo: v.info, creado: Date.now() });
           Store.entrar(id, false); P = Store.prog(); Store.guardar(); irAvatar(true);
         } }, ['Crear mi samurái'])
       ])
@@ -619,6 +646,7 @@
     var out = {
       app: 'samurais8', v: 2, tipo: 'reporte',
       usuario: { nombre: perf.nombre, curso: perf.curso || '', email: perf.email || '' },
+      cursoInfo: perf.cursoInfo ? { id: perf.cursoInfo.i, nombre: perf.cursoInfo.c, profesor: perf.cursoInfo.t } : null,
       actualizado: new Date().toISOString(),
       progreso: { xp: P.xp, rango: r.nombre, cinta: r.cinta, niveles: nivelesSuperados(P), nivelesTotal: GAME_ORDER.length, final: !!(P.final && P.final.done), practica: P.practica, niv: P.niv },
       talleres: {}
@@ -660,9 +688,21 @@
       } }, ['⬇ Descargar mi reporte']),
       logueado ? h('button', { class: 'btn', onclick: function () {
         msg.textContent = 'Enviando…';
-        G.enviarReporte(rep, P.reporteId).then(function (id) { P.reporteId = id; save(); msg.textContent = '✔ Enviado a tu profesor.'; }).catch(function (e) { msg.textContent = 'No se pudo enviar: ' + e.message; });
+        var dest = rep.cursoInfo ? rep.cursoInfo.profesor : CONFIG.CORREO_PROFESOR;
+        if (!dest) { msg.textContent = 'Primero ingresa el código de tu curso (más abajo).'; return; }
+        G.enviarReporte(rep, P.reporteId, dest, P.compartido).then(function (r) { P.reporteId = r.id; if (r.correo) { P.compartido = (P.compartido || []).concat([r.correo]); } save(); msg.textContent = '✔ Enviado a tu profesor.'; }).catch(function (e) { msg.textContent = 'No se pudo enviar: ' + e.message; });
       } }, ['Enviar a mi profesor']) : null
     ]));
+    var perfC = Store.perfil();
+    var cc = campoCurso();
+    var errC = h('p', { class: 'error' });
+    panel.appendChild(h('h3', {}, ['Mi curso: ' + (perfC.curso || 'sin curso')]));
+    panel.appendChild(cc.el);
+    panel.appendChild(h('button', { class: 'btn ghost small', onclick: function () {
+      var v = cc.valor(); if (v.error) { errC.textContent = v.error; return; }
+      Store.actualizarPerfil(Store.id(), { curso: v.curso, cursoInfo: v.info }); reporte();
+    } }, ['Guardar mi curso']));
+    panel.appendChild(errC);
     if (!logueado) panel.appendChild(h('p', { class: 'muted small' }, ['Cuando se active la cuenta Google del colegio podrás enviarlo con un botón. Mientras tanto, descarga el archivo y entrégalo en Classroom.']));
     panel.appendChild(msg); app.appendChild(panel);
   }

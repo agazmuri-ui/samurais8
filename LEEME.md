@@ -18,6 +18,13 @@ La cuenta Google solo funcionará cuando la página esté publicada (ver más ab
 
 Cómo se usa en clase: 1) el profesor dicta el código; 2) el alumno entra, abre «Taller con nota» y rinde los 4 katas (cada kata permite un segundo intento que vale la mitad; las pistas restan 0,25; hay 1 o 2 respuestas escritas por taller); 3) al terminar entrega su reporte (descargado, o enviado con Google cuando esté activo); 4) el profesor carga los reportes en `profesor.html`, corrige lo escrito (0 a 2 puntos) y obtiene la nota (escala 1 a 7, 60% de exigencia ajustable) y un CSV.
 
+## Cursos y varios profesores
+- En `profesor.html` > **Mis cursos**, cada profesor guarda su nombre y correo, crea un curso con su lista (una línea por alumno: nombre y correo) y obtiene un **enlace** (`?curso=…`) con el nombre del curso y su correo. Lo entrega a sus alumnos (Classroom, pizarra).
+- El alumno abre el enlace, elige o pega el código al crear su perfil y queda en ese curso. Al enviar su reporte, este se comparte con el profesor de ese curso. Sin código puede escribir el curso a mano.
+- El panel asigna cada reporte a su curso **por correo** (usando la lista) y avisa si alguien no está en la lista o aún no entregó. Hay filtro por curso y por profesor basta con usar su propio panel.
+- Las listas de alumnos **no viajan en el enlace ni están en el repositorio**: viven en el navegador de cada profesor (con botón de respaldo).
+- Sirve igual para 7°: la lógica de cursos está en `js/common.js` (`CURSOS`) y `js/profesor.js`.
+
 ## Qué guarda y dónde (privacidad)
 - El código y el repositorio **no contienen nombres ni datos de alumnos**. Solo preguntas y lógica.
 - El progreso se guarda en el navegador del computador (localStorage). Con Google, además en una carpeta oculta del propio Drive del alumno.

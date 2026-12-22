@@ -78,12 +78,13 @@ window.G = (function () {
     cargarProgreso: function () { return buscar('samurais8-progreso.json', 'appDataFolder').then(function (id) { return id ? leer(id) : null; }); },
     guardarProgreso: function (prog) { return escribir('samurais8-progreso.json', 'appDataFolder', prog); },
     /* Crea/actualiza el reporte y lo comparte (solo lectura) con el profesor. */
-    enviarReporte: function (reporte, fileIdPrevio) {
+    enviarReporte: function (reporte, fileIdPrevio, correo, compartidos) {
       return escribir('samurais8-reporte.json', 'drive', reporte, fileIdPrevio).then(function (id) {
-        if (fileIdPrevio || !CONFIG.CORREO_PROFESOR) return id;
+        correo = (correo || '').toLowerCase();
+        if (!correo || (compartidos || []).indexOf(correo) >= 0) return { id: id, correo: null };
         return api(BASE + '/files/' + id + '/permissions?sendNotificationEmail=false', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'reader', type: 'user', emailAddress: CONFIG.CORREO_PROFESOR })
-        }).then(function () { return id; });
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'reader', type: 'user', emailAddress: correo })
+        }).then(function () { return { id: id, correo: correo }; });
       });
     },
     /* Para el panel del profesor: lee todos los reportes compartidos con él. */
