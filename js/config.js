@@ -6,7 +6,7 @@
 window.CONFIG = {
   GOOGLE_CLIENT_ID: '579425298539-ual69ibljkvschamrqspd4o5gevsdh1e.apps.googleusercontent.com',
   DOMINIO: 'colegiosanbenito.org',
-  CORREO_PROFESOR: '',
+  CORREO_PROFESOR: 'agazmuri@colegiosanbenito.org',
   CODIGOS_TALLER: { n1: 'BOECIO27', n2: 'MAPA27' },
   /* El profesor puede cerrar unidades que aún no se ven en clase (false = bloqueada). */
   DESBLOQUEO: { u1: true, u2: true, u3: true },
