@@ -29,7 +29,7 @@ El código ya está en `js/google.js`, pero **no está probado en línea** y que
 1. Publicar la carpeta (por ejemplo en GitHub Pages) y decidir si el repositorio puede ser público (no contiene datos de alumnos, pero sí las preguntas y los códigos de taller; conviene cambiar los códigos antes y no publicarlos hasta el día).
 2. En Google Cloud (proyecto interno del colegio, como PlanifiK2): crear un cliente OAuth web, autorizar el origen de la página, habilitar Drive API y declarar los permisos `drive.appdata` y `drive.file` (alumnos) y `drive.readonly` (profesor).
 3. Completar en `js/config.js` el ID de cliente (es público) y `CORREO_PROFESOR`.
-4. Confirmar que los alumnos tienen cuenta `@colegiosanbenito.org` (si usan otro dominio, ajustar `DOMINIO`).
+4. Los alumnos usan cuentas de otros dominios (alumno.csb.cl, manquehue.org, colegiosananselmo.org): se necesita un cliente OAuth externo para ellos, ver ACTIVAR_GOOGLE.md.
 Con eso: los alumnos entran con su cuenta del colegio, el progreso se guarda en su Drive, «Enviar a mi profesor» comparte su reporte solo contigo y el panel carga todos con «Cargar desde Google Drive».
 
 ## Qué revisar antes de usarlo con alumnos

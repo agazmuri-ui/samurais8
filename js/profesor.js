@@ -58,7 +58,7 @@
       h('p', {}, ['Carga los archivos de reporte que entregan tus alumnos (', h('code', {}, ['samurais-reporte-….json']), ').']),
       h('div', { class: 'row' }, [
         (function () { var i = h('input', { type: 'file', accept: '.json', multiple: 'multiple' }); i.addEventListener('change', function () { cargarArchivos(i.files); }); return i; })(),
-        G.disponible() ? h('button', { class: 'btn', onclick: desdeDrive }, ['Cargar desde Google Drive']) : h('span', { class: 'muted small' }, ['Drive: pendiente de activar (ver LEEME.md)']),
+        G.disponibleProfesor() ? h('button', { class: 'btn', onclick: desdeDrive }, ['Cargar desde Google Drive']) : h('span', { class: 'muted small' }, ['Drive: pendiente de activar (ver LEEME.md)']),
         h('a', { class: 'btn ghost small', href: 'index.html' }, ['← Ir al dojo'])
       ]),
       h('p', { class: 'muted' }, [estado || (lista().length + ' alumno(s) cargado(s).')])

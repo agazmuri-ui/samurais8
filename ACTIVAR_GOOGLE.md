@@ -2,20 +2,16 @@
 
 Nada de esto está hecho todavía. Cada paso que publica o cambia Google Cloud lo haces tú o me das el visto bueno.
 
-## Opción recomendada: reutilizar PlanifiK2
-PlanifiK2 ya tiene proyecto interno (`planifik2-518413`), cliente OAuth web y la página en `https://agazmuri-ui.github.io`.
-Google autoriza **orígenes** (sin ruta), así que si el dojo se publica bajo el mismo dominio, por ejemplo
-`https://agazmuri-ui.github.io/samurais8/`, **no hay que agregar origen nuevo**.
+## Plan (los alumnos tienen cuentas de otros dominios)
+Los alumnos entran con cuentas @alumno.csb.cl, @manquehue.org y @colegiosananselmo.org (editable en `DOMINIOS_ALUMNOS` de `js/config.js`). Eso son organizaciones de Google distintas de colegiosanbenito.org, así que un proyecto «Interno» (como PlanifiK2) **no las deja entrar**. Por eso hay dos clientes:
+- **Alumnos**: proyecto nuevo (por ejemplo «Samurais8») con público **Externo**, publicado en producción, solo con permisos no sensibles (`openid`, `email`, `profile`, `drive.appdata`, `drive.file`): no requiere verificación de Google. Origen autorizado: `https://agazmuri-ui.github.io`. Su ID de cliente va en `GOOGLE_CLIENT_ID`.
+- **Profesor**: el cliente interno de PlanifiK2 (ya en `GOOGLE_CLIENT_ID_PROFESOR`). Falta agregar `drive.readonly` en su acceso a los datos.
 
-1. **Publicar** (requiere tu aprobación): crear un repositorio de Pages con el contenido de esta carpeta, sin reportes ni notas (el `.gitignore` los excluye).
-   Antes, cambiar los códigos de taller en `js/config.js`. Si no quieres que las preguntas y códigos sean públicos, la alternativa es alojarlo en un sitio del colegio.
-2. **Google Cloud > Google Auth Platform > Acceso a los datos**: agregar los permisos
-   `.../auth/drive.appdata` (ya está), `.../auth/drive.file` y `.../auth/drive.readonly`. El público es «Interno», así que no pide verificación.
-3. **`js/config.js`**: poner
-   - `GOOGLE_CLIENT_ID: '579425298539-ual69ibljkvschamrqspd4o5gevsdh1e.apps.googleusercontent.com'` (el mismo de PlanifiK2; es público)
-   - `CORREO_PROFESOR: ` tu correo del colegio.
-4. **Confirmar el dominio de los alumnos**. Si no usan `@colegiosanbenito.org`, ajustar `DOMINIO`; además el público «Interno» solo admite cuentas de tu organización de Workspace.
-5. **Probar con una cuenta de alumno de prueba**: entrar, jugar un nivel, «Enviar a mi profesor», y luego en `profesor.html` «Cargar desde Google Drive».
+Pasos:
+1. Crear el proyecto nuevo, habilitar Drive API, configurar el público Externo con los permisos no sensibles, crear el cliente OAuth web y copiar su ID a `GOOGLE_CLIENT_ID`.
+2. Agregar `drive.readonly` al proyecto PlanifiK2 (solo lo usa el panel del profesor).
+3. Si algún colegio bloquea apps de terceros en su Workspace, el administrador de ese dominio debe permitir el ID de cliente (Seguridad > Controles de API).
+4. Probar con una cuenta de alumno de cada dominio: entrar, jugar un nivel, «Enviar a mi profesor» y luego en `profesor.html` «Cargar desde Google Drive».
 
 ## Qué hace cada permiso
 - `drive.appdata`: carpeta oculta de la app en el Drive del alumno (su progreso).

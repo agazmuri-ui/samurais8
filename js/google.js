@@ -4,6 +4,9 @@ window.G = (function () {
   var tokenClient = null, token = null, expira = 0, user = null, scopesPedidos = '';
   var BASE = 'https://www.googleapis.com/drive/v3', UP = 'https://www.googleapis.com/upload/drive/v3';
   function disponible() { return !!(window.CONFIG && CONFIG.GOOGLE_CLIENT_ID); }
+  function disponibleProfesor() { return !!(window.CONFIG && CONFIG.GOOGLE_CLIENT_ID_PROFESOR); }
+  var clienteActual = '';
+  function dominioOk(mail, lista) { return lista.some(function (d) { return mail.endsWith('@' + d); }); }
   function cargarGIS() {
     return new Promise(function (res, rej) {
       if (window.google && google.accounts && google.accounts.oauth2) return res();
@@ -12,11 +15,12 @@ window.G = (function () {
       document.head.appendChild(s);
     });
   }
-  function pedirToken(scopes, prompt) {
+  function pedirToken(scopes, prompt, clientId) {
+    clienteActual = clientId || clienteActual;
     return cargarGIS().then(function () {
       return new Promise(function (res, rej) {
         tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: CONFIG.GOOGLE_CLIENT_ID, scope: scopes, hd: CONFIG.DOMINIO,
+          client_id: clienteActual, scope: scopes,
           callback: function (r) {
             if (r.error) return rej(new Error(r.error_description || r.error));
             token = r.access_token; expira = Date.now() + (r.expires_in - 60) * 1000; scopesPedidos = scopes; res(token);
@@ -27,20 +31,21 @@ window.G = (function () {
       });
     });
   }
-  function tok() { return token && Date.now() < expira ? Promise.resolve(token) : pedirToken(scopesPedidos, ''); }
+  function tok() { return token && Date.now() < expira ? Promise.resolve(token) : pedirToken(scopesPedidos, '', clienteActual); }
   function api(url, opt) {
     return tok().then(function (t) {
       opt = opt || {}; opt.headers = Object.assign({ Authorization: 'Bearer ' + t }, opt.headers || {});
       return fetch(url, opt).then(function (r) { if (!r.ok) return r.text().then(function (x) { throw new Error('Drive ' + r.status + ': ' + x.slice(0, 160)); }); return r; });
     });
   }
-  function login(scopesExtra) {
+  function login(scopesExtra, esProfesor) {
     var sc = 'openid email profile https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file' + (scopesExtra ? ' ' + scopesExtra : '');
-    return pedirToken(sc, 'select_account').then(function () {
+    return pedirToken(sc, 'select_account', esProfesor ? CONFIG.GOOGLE_CLIENT_ID_PROFESOR : CONFIG.GOOGLE_CLIENT_ID).then(function () {
       return api('https://www.googleapis.com/oauth2/v3/userinfo').then(function (r) { return r.json(); });
     }).then(function (u) {
       var mail = (u.email || '').toLowerCase();
-      if (!mail.endsWith('@' + CONFIG.DOMINIO)) throw new Error('Debes entrar con tu cuenta del colegio (@' + CONFIG.DOMINIO + ').');
+      var ok = esProfesor ? dominioOk(mail, [CONFIG.DOMINIO_PROFESOR]) : dominioOk(mail, CONFIG.DOMINIOS_ALUMNOS.concat([CONFIG.DOMINIO_PROFESOR]));
+      if (!ok) throw new Error('Debes entrar con tu cuenta del colegio (@' + (esProfesor ? CONFIG.DOMINIO_PROFESOR : CONFIG.DOMINIOS_ALUMNOS[0]) + ').');
       user = { id: u.sub, email: mail, nombre: u.name || mail.split('@')[0] };
       return user;
     });
@@ -67,6 +72,7 @@ window.G = (function () {
   }
   return {
     disponible: disponible,
+    disponibleProfesor: disponibleProfesor,
     login: login,
     usuario: function () { return user; },
     cargarProgreso: function () { return buscar('samurais8-progreso.json', 'appDataFolder').then(function (id) { return id ? leer(id) : null; }); },
@@ -87,6 +93,6 @@ window.G = (function () {
         return Promise.all((j.files || []).map(function (f) { return leer(f.id).catch(function () { return null; }); }));
       }).then(function (a) { return a.filter(Boolean); });
     },
-    loginProfesor: function () { return login('https://www.googleapis.com/auth/drive.readonly'); }
+    loginProfesor: function () { return login('https://www.googleapis.com/auth/drive.readonly', true); }
   };
 })();
