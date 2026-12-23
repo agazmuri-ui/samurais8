@@ -1,4 +1,4 @@
-/* Contenido del dojo "8° Samurais del Pensamiento".
+/* Contenido de "8° Guerreros del Pensamiento".
    Solo preguntas y pautas: NO hay nombres ni datos de alumnos aquí.
    Tipos de ítem:
      opt  -> alternativas; ok = índice de la correcta; vale 1 punto
@@ -11,7 +11,7 @@ window.NIVELES = [
   katas: [
     {
       id: 'boecio',
-      titulo: 'Kata 1 · La definición de Boecio',
+      titulo: 'Desafío 1 · La definición de Boecio',
       intro: '<p><strong>Persona es una sustancia individual de naturaleza racional</strong> (Boecio).</p><p>Léela despacio, palabra por palabra, y luego responde.</p>',
       items: [
         { t: 'opt', q: '«Sustancia» significa que la persona…',
@@ -36,7 +36,7 @@ window.NIVELES = [
     },
     {
       id: 'casos',
-      titulo: 'Kata 2 · ¿Persona o no?',
+      titulo: 'Desafío 2 · ¿Persona o no?',
       intro: '<p>Aplica la definición de Boecio a cada caso: <em>¿es una sustancia individual de naturaleza racional?</em></p>',
       items: [
         { t: 'opt', q: 'Una bebé recién nacida que todavía no habla.', opts: ['Es persona', 'No es persona'], ok: 0,
@@ -66,7 +66,7 @@ window.NIVELES = [
     },
     {
       id: 'grados',
-      titulo: 'Kata 3 · Los grados de vida',
+      titulo: 'Desafío 3 · Los grados de vida',
       intro: '<p><strong>Existir</strong> no es lo mismo que <strong>vivir</strong>: vive lo que se mueve a sí mismo.</p><ul><li><strong>Vegetal:</strong> crecer, nutrirse, reproducirse.</li><li><strong>Animal:</strong> lo anterior, más sentir y moverse.</li><li><strong>Persona:</strong> todo lo anterior, más entender, conocer el fin y elegir.</li></ul><p>Cada grado incluye al anterior. Elige <em>el grado más alto</em> que necesita la acción.</p>',
       items: [
         { t: 'opt', q: 'Un árbol que crece hacia la luz.', opts: ['Vegetal', 'Animal', 'Persona'], ok: 0, pista: '¿Siente o decide?', why: 'Crecer y nutrirse es vida vegetal.' },
@@ -84,7 +84,7 @@ window.NIVELES = [
     },
     {
       id: 'preguntas',
-      titulo: 'Kata 4 · El arte de preguntar',
+      titulo: 'Desafío 4 · El arte de preguntar',
       intro: '<ul><li><strong>Superficial:</strong> se responde con un dato.</li><li><strong>Semiprofunda:</strong> se responde explicando o comparando.</li><li><strong>Profunda:</strong> abre un problema; hay varias respuestas razonables y obliga a pensar de nuevo.</li></ul>',
       items: [
         { t: 'opt', q: '«¿Cuántos huesos tiene el cuerpo humano?»', opts: ['Superficial', 'Semiprofunda', 'Profunda'], ok: 0, pista: '¿Basta un dato?', why: 'Se responde con un número: superficial.' },
@@ -106,7 +106,7 @@ window.NIVELES = [
   katas: [
     {
       id: 'cuerpoalma',
-      titulo: 'Kata 1 · Cuerpo y alma',
+      titulo: 'Desafío 1 · Cuerpo y alma',
       intro: '<p>Para Aristóteles todo ser material tiene <strong>materia</strong> (de qué está hecho) y <strong>forma</strong> (lo que lo hace ser lo que es). En los seres vivos, el <strong>alma</strong> es la forma del cuerpo: el principio de vida.</p>',
       items: [
         { t: 'opt', q: 'En una estatua de bronce, el bronce es…', opts: ['la materia', 'la forma'], ok: 0, pista: '¿De qué está hecha?', why: 'El bronce es de qué está hecha: la materia.' },
@@ -129,7 +129,7 @@ window.NIVELES = [
     },
     {
       id: 'mapa',
-      titulo: 'Kata 2 · El mapa de las 3 facultades',
+      titulo: 'Desafío 2 · El mapa de las 3 facultades',
       intro: '<p>Una <strong>facultad</strong> es el poder de realizar una acción. El mapa tiene tres:</p><ul><li><strong>Vegetativa:</strong> nutrirse, crecer, reproducirse.</li><li><strong>Sensitiva:</strong> sentidos externos e internos, afectos (apetitos) y movimiento.</li><li><strong>Intelectiva:</strong> inteligencia (conocer lo universal) y voluntad.</li></ul>',
       items: [
         { t: 'opt', q: 'Que tu corazón lata y que digieras el almuerzo.', opts: ['Vegetativa', 'Sensitiva', 'Intelectiva'], ok: 0, pista: 'Funciones básicas de la vida.', why: 'Son funciones básicas del cuerpo vivo: vegetativas.' },
@@ -145,7 +145,7 @@ window.NIVELES = [
     },
     {
       id: 'sentidos',
-      titulo: 'Kata 3 · Sentidos externos e internos',
+      titulo: 'Desafío 3 · Sentidos externos e internos',
       intro: '<p><strong>Externos (5):</strong> vista, oído, olfato, gusto, tacto.<br><strong>Internos (4):</strong> <em>sensorio común</em> (unifica las sensaciones), <em>imaginación</em> (conserva y crea imágenes), <em>cogitativa</em> (capta lo útil o dañino sin pensarlo) y <em>memoria</em> (lo pasado).</p>',
       items: [
         { t: 'opt', q: 'Sientes el calor de una taza en las manos.', opts: ['Vista', 'Oído', 'Gusto', 'Tacto'], ok: 3, pista: 'El más básico y fundamental.', why: 'El calor lo capta el tacto.' },
@@ -160,7 +160,7 @@ window.NIVELES = [
     },
     {
       id: 'concupiscible',
-      titulo: 'Kata 4 · El apetito concupiscible',
+      titulo: 'Desafío 4 · El apetito concupiscible',
       intro: '<p>El apetito <strong>concupiscible</strong> inclina hacia lo que conviene y agrada, y hace huir de lo dañino. Sus emociones van en tres pares: <strong>amor–odio</strong>, <strong>deseo–aversión</strong> y <strong>alegría–tristeza</strong>.</p>',
       items: [
         { t: 'opt', q: 'Pasas frente a una panadería y quieres comprar pan.', opts: ['Amor', 'Deseo', 'Aversión', 'Alegría', 'Tristeza'], ok: 1, pista: 'Tendencia hacia un bien que aún no tienes.', why: 'El deseo inclina a conseguir el bien que se ama y aún no se posee.' },

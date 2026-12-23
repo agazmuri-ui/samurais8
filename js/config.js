@@ -1,6 +1,6 @@
-/* Configuración del dojo. Aquí NO van nombres ni datos de alumnos.
+/* Configuración de la app. Aquí NO van nombres ni datos de alumnos.
    - GOOGLE_CLIENT_ID: ID de cliente OAuth de los alumnos (público, no es un secreto). Vacío = entrar con Google queda desactivado
-     y el dojo funciona solo en este computador. GOOGLE_CLIENT_ID_PROFESOR: cliente interno del colegio, solo para el panel del profesor. Ver LEEME.md, sección "Activar la cuenta Google del colegio".
+     y la app funciona solo en este computador. GOOGLE_CLIENT_ID_PROFESOR: cliente interno del colegio, solo para el panel del profesor. Ver LEEME.md, sección "Activar la cuenta Google del colegio".
    - CORREO_PROFESOR: correo con el que cada alumno comparte su reporte (lo completa el profesor al activar Google).
    - CODIGOS_TALLER: clave que el profesor dicta en clase para abrir cada taller con nota. Cámbialas cuando quieras. */
 window.CONFIG = {

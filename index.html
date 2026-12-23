@@ -3,11 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8° Samurais del Pensamiento</title>
+<title>8° Guerreros del Pensamiento</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="bg-sun"></div>
+<div class="escena" aria-hidden="true">
+  <div class="alba"></div>
+  <svg class="montes" viewBox="0 0 1440 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path class="m3" d="M0 210 L90 150 L170 200 L290 110 L400 190 L520 130 L640 200 L760 120 L880 195 L1000 140 L1120 205 L1240 125 L1340 180 L1440 140 L1440 360 L0 360Z"/>
+    <path class="fort" d="M1040 232 V150 h8 v-10 h10 v10 h12 v-10 h10 v10 h8 v34 h26 v-70 h8 v-12 h10 v12 h12 v-12 h10 v12 h8 v-0 l0 70 h26 v-24 h8 v-10 h10 v10 h12 v-10 h10 v10 h8 V250 Z"/>
+    <path class="m2" d="M0 260 L120 200 L230 250 L360 170 L470 245 L600 185 L730 255 L860 175 L990 250 L1110 190 L1230 255 L1350 205 L1440 240 L1440 360 L0 360Z"/>
+    <path class="m1" d="M0 310 L140 260 L260 300 L400 245 L540 305 L680 255 L820 310 L960 250 L1100 305 L1250 262 L1440 300 L1440 360 L0 360Z"/>
+  </svg>
+</div>
+<div id="brasas" class="brasas" aria-hidden="true"></div>
+<aside id="side" class="side"></aside>
 <main id="app"></main>
 <footer class="foot">Colegio San Benito · Filosofía 8° · Tus respuestas no se publican en internet.</footer>
 <script src="js/config.js"></script>
@@ -15,6 +25,7 @@
 <script src="js/data2.js"></script>
 <script src="js/common.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/iconos.js"></script>
 <script src="js/avatar.js"></script>
 <script src="js/google.js"></script>
 <script src="js/store.js"></script>

@@ -1,4 +1,4 @@
-/* Funciones compartidas entre el dojo y el panel del profesor. */
+/* Funciones compartidas entre la app y el panel del profesor. */
 window.PTS_ABIERTA = 2;
 /* Escala chilena 1.0 a 7.0; el 4.0 corresponde a la exigencia (por defecto 60%). */
 window.notaDesdePct = function (pct, exigencia) {

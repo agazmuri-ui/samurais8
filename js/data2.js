@@ -1,4 +1,4 @@
-/* Katas nuevos para el Juego (U1 ser, U2 avanzada, U3) y mapa de unidades.
+/* Desafíos nuevos para el Juego (U1 ser, U2 avanzada, U3) y mapa de unidades.
    Reutiliza los katas de los talleres definidos en data.js. Sin datos de alumnos. */
 (function () {
   function O(q, opts, ok, pista, why) { return { t: 'opt', q: q, opts: opts, ok: ok, pista: pista, why: why }; }
@@ -168,7 +168,7 @@
     n1: { id: 'n1', titulo: 'Taller 1 · Boecio y la persona', unidad: 'u1', katas: ['boecio', 'casos', 'grados', 'preguntas'] },
     n2: { id: 'n2', titulo: 'Taller 2 · Cuerpo, mapa, sentidos y afectos', unidad: 'u2', katas: ['cuerpoalma', 'mapa', 'sentidos', 'concupiscible'] }
   };
-  /* Cinturones por niveles superados (el negro exige la prueba final del maestro). */
+  /* Escudos por niveles superados (el negro exige la prueba final del maestro). */
   window.RANGOS = [
     { n: 0,  nombre: 'Aprendiz',          cinta: 'Blanco',   color: '#f2f2f2' },
     { n: 5,  nombre: 'Buscador',          cinta: 'Amarillo', color: '#f5c518' },
@@ -177,5 +177,5 @@
     { n: 17, nombre: 'Pensador',          cinta: 'Azul',     color: '#2f6fd0' },
     { n: 20, nombre: 'Discípulo del Maestro', cinta: 'Marrón', color: '#7a4a21' }
   ];
-  window.RANGO_FINAL = { nombre: 'Samurái del Pensamiento', cinta: 'Negro', color: '#111111' };
+  window.RANGO_FINAL = { nombre: 'Guerrero del Pensamiento', cinta: 'Negro', color: '#111111' };
 })();

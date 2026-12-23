@@ -64,7 +64,7 @@ window.FX = (function () {
     if (parts.length) requestAnimationFrame(loop); else { running = false; cx.clearRect(0, 0, cv.width, cv.height); }
   }
   function start() { if (!running) { running = true; requestAnimationFrame(loop); } }
-  var COL = ['#d62f2f', '#f5c518', '#ffffff', '#ff7a7a', '#ffd966'];
+  var COL = ['#4b86e0', '#f5c518', '#ffffff', '#9cc2ff', '#ffd966'];
   return {
     burst: function (x, y, n, kind) {
       init(); n = n || 30;
@@ -76,7 +76,7 @@ window.FX = (function () {
     },
     petals: function (n) {
       init(); n = n || 70;
-      for (var i = 0; i < n; i++) parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * 200, vx: -1 + Math.random() * 2, vy: 1 + Math.random() * 2, g: 0.01, life: 200 + Math.random() * 100, s: 8 + Math.random() * 8, c: ['#ffb7c5', '#ff8fa3', '#ffd6e0'][(Math.random() * 3) | 0], rot: 0, vr: Math.random() * 0.1, kind: 'petal' });
+      for (var i = 0; i < n; i++) parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * 200, vx: -1 + Math.random() * 2, vy: 1 + Math.random() * 2, g: 0.01, life: 200 + Math.random() * 100, s: 8 + Math.random() * 8, c: ['#ffe9a8', '#e0ae45', '#ff9d4d'][(Math.random() * 3) | 0], rot: 0, vr: Math.random() * 0.1, kind: 'petal' });
       start();
     },
     fromEl: function (el, n) { var r = el.getBoundingClientRect(); this.burst(r.left + r.width / 2, r.top + r.height / 2, n); },

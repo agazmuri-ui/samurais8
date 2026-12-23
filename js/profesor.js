@@ -86,13 +86,13 @@
   /* ---- pantalla ---- */
   function pinta() {
     app.innerHTML = '';
-    app.appendChild(h('div', { class: 'hero-title' }, [h('p', { class: 'kanji' }, ['師範']), h('h1', {}, ['Panel del profesor']), h('p', { class: 'lema' }, ['Samurais del Pensamiento · 7° y 8°'])]));
+    app.appendChild(h('div', { class: 'hero-title' }, [h('h1', {}, ['Panel del profesor']), h('p', { class: 'lema' }, ['Guerreros del Pensamiento · 7° y 8°'])]));
     app.appendChild(h('div', { class: 'panel' }, [
-      h('p', {}, ['Carga los reportes que entregan tus alumnos (', h('code', {}, ['samurais-reporte-….json']), ') o léelos desde Drive.']),
+      h('p', {}, ['Carga los reportes que entregan tus alumnos (', h('code', {}, ['guerreros-reporte-….json']), ') o léelos desde Drive.']),
       h('div', { class: 'row' }, [
         (function () { var i = h('input', { type: 'file', accept: '.json', multiple: 'multiple' }); i.addEventListener('change', function () { cargarArchivos(i.files); }); return i; })(),
         G.disponibleProfesor() ? h('button', { class: 'btn', onclick: desdeDrive }, ['Cargar desde Google Drive']) : h('span', { class: 'muted small' }, ['Drive: pendiente de activar']),
-        h('a', { class: 'btn ghost small', href: 'index.html' }, ['← Ir al dojo'])
+        h('a', { class: 'btn ghost small', href: 'index.html' }, ['← Ir a la app'])
       ]),
       h('p', { class: 'muted' }, [estado || (Object.keys(reportes).length + ' reporte(s) cargado(s).')])
     ]));
@@ -160,7 +160,7 @@
     resp.appendChild(h('div', { class: 'row' }, [
       h('button', { class: 'btn ghost small', onclick: function () {
         var blob = new Blob([JSON.stringify({ yo: yo, cursos: cursos, corr: corr }, null, 1)], { type: 'application/json' });
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'samurais-respaldo-cursos.json'; document.body.appendChild(a); a.click(); a.remove();
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'guerreros-respaldo-cursos.json'; document.body.appendChild(a); a.click(); a.remove();
       } }, ['⬇ Descargar respaldo']),
       (function () { var i = h('input', { type: 'file', accept: '.json' }); i.addEventListener('change', function () {
         var rdr = new FileReader(); rdr.onload = function () { try { var o = JSON.parse(rdr.result); if (o.cursos) { cursos = o.cursos; yo = o.yo || yo; corr = o.corr || corr; guardarCursos(); wr(KM, yo); wr(KC, corr); estado = 'Respaldo restaurado.'; pinta(); } } catch (e) { estado = 'Archivo no válido.'; pinta(); } };
@@ -171,7 +171,7 @@
 
   function resumen() {
     var panel = h('div', { class: 'panel' }, [h('h2', {}, ['Avance en el Juego'])]);
-    var t = h('table', { class: 't' }, [h('tr', {}, ['Alumno', 'Curso', 'Cinturón', 'Niveles', 'XP', 'Maestro', 'Taller 1', 'Taller 2', 'Actualizado'].map(function (x) { return h('th', {}, [x]); }))]);
+    var t = h('table', { class: 't' }, [h('tr', {}, ['Alumno', 'Curso', 'Escudo', 'Niveles', 'XP', 'Maestro', 'Taller 1', 'Taller 2', 'Actualizado'].map(function (x) { return h('th', {}, [x]); }))]);
     var rs = lista();
     rs.forEach(function (r) {
       var p = r.progreso, t1 = puntosTaller(r, 'n1'), t2 = puntosTaller(r, 'n2');
@@ -248,7 +248,7 @@
     panel.appendChild(h('p', { class: 'muted small' }, ['* provisoria: faltan respuestas escritas por corregir. La nota va a la bitácora; aquí la copias a mano o desde el CSV.']));
     panel.appendChild(h('button', { class: 'btn', onclick: function () {
       var blob = new Blob(['\ufeff' + csv.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'samurais-notas.csv'; document.body.appendChild(a); a.click(); a.remove();
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'guerreros-notas.csv'; document.body.appendChild(a); a.click(); a.remove();
     } }, ['⬇ Descargar CSV']));
     app.appendChild(panel);
   }

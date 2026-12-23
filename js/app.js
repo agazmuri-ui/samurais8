@@ -1,5 +1,5 @@
-/* 8° Samurais del Pensamiento: dojo del alumno.
-   Modos: Estudio, Entrenamiento, Juego (niveles hasta Samurái) y Taller con nota. */
+/* 8° Guerreros del Pensamiento: app del alumno.
+   Modos: Estudio, Entrenamiento, Juego (niveles hasta Guerrero del Pensamiento) y Taller con nota. */
 (function () {
   var app = document.getElementById('app');
   var P = null;                       // progreso del alumno actual
@@ -30,8 +30,9 @@
     return e;
   }
   function save() { Store.guardar(); }
-  function limpiar() { app.innerHTML = ''; window.scrollTo(0, 0); document.body.classList.remove('en-quiz'); }
+  function limpiar() { app.innerHTML = ''; window.scrollTo(0, 0); document.body.classList.remove('en-quiz'); document.body.classList.remove('con-menu'); var sd = document.getElementById('side'); if (sd) sd.innerHTML = ''; }
   document.addEventListener('click', function () { SFX.unlock(); }, { once: true });
+  (function brasas() { var c = document.getElementById('brasas'); if (!c) return; for (var i = 0; i < 22; i++) { var e = document.createElement('span'); e.style.cssText = 'left:' + ((Math.random() * 100) | 0) + '%;--d:' + (9 + Math.random() * 12).toFixed(1) + 's;--w:' + (-Math.random() * 18).toFixed(1) + 's;--s:' + (2 + Math.random() * 3).toFixed(1) + 'px;--x:' + ((Math.random() * 120 - 60) | 0) + 'px'; c.appendChild(e); } })();
 
   /* ---------- rango, XP, avatar ---------- */
   function rango() { return rangoDe(P); }
@@ -39,28 +40,64 @@
   function avatarHTML(opts) {
     var r = rango(), fin = P.final && P.final.done;
     var o = Object.assign({}, P.avatar);
-    return AVATAR.svg(o, r.color, { aura: fin || (opts && opts.aura), katana: P.avatar.katana && nivelesSuperados(P) >= 17 || fin });
+    var tier = fin ? 6 : Math.max(0, RANGOS.indexOf(r));
+    return AVATAR.svg(o, r.color, { tier: tier, aura: fin || (opts && opts.aura), espada: P.avatar.espada && nivelesSuperados(P) >= 17 || fin });
   }
   function ganarXP(n) { P.xp += n; }
 
-  /* ---------- barra superior ---------- */
-  function barra(titulo, volver) {
-    var r = rango(), perf = Store.perfil();
-    var xpNivel = P.xp % 150;
-    var b = h('div', { class: 'topbar' }, [
-      volver ? h('button', { class: 'btn small ghost', onclick: volver }, ['← Volver']) : h('span'),
-      h('div', { class: 'tb-center' }, [h('strong', {}, [titulo || '']),]),
-      h('div', { class: 'tb-right' }, [
-        h('button', { class: 'icon', title: 'Sonido', onclick: function (e) { var m = SFX.toggle(); e.target.textContent = m ? '🔇' : '🔊'; } }, [SFX.isMute() ? '🔇' : '🔊']),
-        h('div', { class: 'mini-av', html: avatarHTML(), onclick: function () { irAvatar(); } }),
-        h('div', { class: 'who' }, [
-          h('span', { class: 'who-name' }, [perf ? perf.nombre.split(' ')[0] : '']),
-          h('span', { class: 'who-rank' }, [r.cinta + ' · Nv ' + nivelJugador(P.xp)]),
-          h('div', { class: 'xpbar' }, [h('i', { style: 'width:' + (xpNivel / 150 * 100) + '%' })])
-        ])
+  /* ---------- menú lateral y cabecera ---------- */
+  var NAV = [
+    ['inicio', 'inicio', 'Inicio', function () { inicio(); }],
+    ['estudio', 'estudio', 'Estudio', function () { estudio(); }],
+    ['entrenar', 'entrenar', 'Entrenar', function () { entrenar(); }],
+    ['juego', 'juego', 'Juego', function () { juego(); }],
+    ['taller', 'taller', 'Taller', function () { tallerMenu(); }],
+    ['avatar', 'avatar', 'Mi avatar', function () { irAvatar(); }],
+    ['reporte', 'reporte', 'Mi reporte', function () { reporte(); }]
+  ];
+  function activoDe(t) {
+    t = t || '';
+    if (/Estudio/.test(t)) return 'estudio'; if (/Entrenamiento/.test(t)) return 'entrenar';
+    if (/Juego|^Nivel/.test(t)) return 'juego'; if (/avatar/i.test(t)) return 'avatar';
+    if (/Taller/i.test(t)) return 'taller'; if (/reporte/i.test(t)) return 'reporte'; if (t === 'Inicio') return 'inicio';
+    return '';
+  }
+  function menu(titulo) {
+    var side = document.getElementById('side'); if (!side) return;
+    var r = rango(), perf = Store.perfil(), act = activoDe(titulo), xpNivel = P.xp % 150;
+    side.innerHTML = '';
+    side.appendChild(h('div', { class: 'side-brand' }, [h('span', { class: 'sello', html: EMBLEMA(false) }), h('div', {}, [h('b', {}, ['Guerreros']), h('small', {}, ['del Pensamiento'])])]));
+    side.appendChild(h('div', { class: 'side-perfil', onclick: function () { irAvatar(); } }, [
+      h('div', { class: 'side-av', html: avatarHTML() }),
+      h('div', { class: 'side-quien' }, [
+        h('span', { class: 'who-name' }, [perf ? perf.nombre.split(' ')[0] : '']),
+        h('span', { class: 'who-rank' }, [r.nombre]),
+        h('div', { class: 'belt-mini', style: 'background:' + r.color }, []),
+        h('div', { class: 'xpbar' }, [h('i', { style: 'width:' + (xpNivel / 150 * 100) + '%' })]),
+        h('span', { class: 'who-xp' }, ['Nivel ' + nivelJugador(P.xp) + ' · ' + P.xp + ' XP'])
       ])
+    ]));
+    var nav = h('nav', { class: 'side-nav' });
+    NAV.forEach(function (n) {
+      nav.appendChild(h('button', { class: 'nav-it' + (n[0] === act ? ' on' : ''), onclick: function () { SFX.click(); n[3](); } }, [
+        h('span', { class: 'nav-k', html: ICO(n[1]) }), h('span', { class: 'nav-t' }, [n[2]])
+      ]));
+    });
+    side.appendChild(nav);
+    side.appendChild(h('div', { class: 'side-foot' }, [
+      h('button', { class: 'nav-mini', title: 'Sonido', onclick: function (e) { var m = SFX.toggle(); e.currentTarget.textContent = m ? 'Sonido: no' : 'Sonido: sí'; } }, [SFX.isMute() ? 'Sonido: no' : 'Sonido: sí']),
+      h('button', { class: 'nav-mini', onclick: function () { entrada(); } }, ['Salir'])
+    ]));
+    document.body.classList.add('con-menu');
+  }
+  function barra(titulo, volver) {
+    var r = rango();
+    menu(titulo);
+    return h('div', { class: 'topbar' }, [
+      volver ? h('button', { class: 'btn small ghost', onclick: volver }, ['← Volver']) : h('span'),
+      h('div', { class: 'tb-center' }, [h('strong', {}, [titulo || ''])]),
+      h('div', { class: 'tb-chip' }, [r.cinta + ' · Nv ' + nivelJugador(P.xp)])
     ]);
-    return b;
   }
 
   /* ---------- pantalla de entrada ---------- */
@@ -68,10 +105,11 @@
     var cu = CURSOS.deUrl(); if (cu) { try { localStorage.setItem('samurais8_curso_pend', JSON.stringify(cu)); } catch (e) {} }
     limpiar(); Store.salir(); P = null;
     app.appendChild(h('div', { class: 'hero-title' }, [
-      h('div', { class: 'sun' }),
-      h('p', { class: 'kanji' }, ['道場']),
-      h('h1', {}, ['8° Samurais del Pensamiento']),
-      h('p', { class: 'lema' }, ['Entrena la mente. Sigue el camino. Conviértete en Samurái.'])
+      h('div', { class: 'emblema', html: EMBLEMA(true) }),
+      h('p', { class: 'sobre' }, ['Filosofía · 8° básico']),
+      h('h1', {}, ['Guerreros del Pensamiento']),
+      h('div', { class: 'orn' }, [h('i'), h('b', {}, ['◆']), h('i')]),
+      h('p', { class: 'lema' }, ['Entrena la mente. Busca la verdad. Conquista la vida buena.'])
     ]));
     var perfs = Store.perfiles(), ids = Object.keys(perfs);
     var caja = h('div', { class: 'panel' });
@@ -82,7 +120,7 @@
       caja.appendChild(h('p', { class: 'aviso' }, ['La cuenta Google del colegio aún no está activada. Por ahora tu progreso se guarda solo en este computador.']));
     }
     if (ids.length) {
-      caja.appendChild(h('h3', {}, ['¿Quién entra al dojo?']));
+      caja.appendChild(h('h3', {}, ['¿Quién entra?']));
       var lista = h('div', { class: 'perfiles' });
       ids.forEach(function (id) {
         var pf = perfs[id];
@@ -92,7 +130,7 @@
       });
       caja.appendChild(lista);
     }
-    caja.appendChild(h('button', { class: 'btn ghost', onclick: nuevoPerfil }, ['＋ Nuevo samurái en este computador']));
+    caja.appendChild(h('button', { class: 'btn ghost', onclick: nuevoPerfil }, ['＋ Nuevo perfil en este computador']));
     app.appendChild(caja);
     app.appendChild(h('p', { class: 'muted small center' }, ['Profesor: ', h('a', { href: 'profesor.html' }, ['panel del profesor'])]));
   }
@@ -144,7 +182,7 @@
       h('button', { class: 'btn', onclick: function () {
         var v = cc.valor(); if (v.error) { err.textContent = v.error; return; }
         Store.actualizarPerfil(Store.id(), { curso: v.curso, cursoInfo: v.info }); inicio();
-      } }, ['Entrar al dojo'])
+      } }, ['Entrar'])
     ]));
   }
 
@@ -154,7 +192,7 @@
     var cc = campoCurso();
     var err = h('p', { class: 'error' });
     app.appendChild(h('div', { class: 'panel' }, [
-      h('h2', {}, ['Nuevo samurái']),
+      h('h2', {}, ['Nuevo guerrero']),
       h('label', {}, ['Nombre ', nombre]), cc.el, err,
       h('div', { class: 'row' }, [
         h('button', { class: 'btn ghost', onclick: entrada }, ['Volver']),
@@ -165,7 +203,7 @@
           var id = 'l_' + Date.now().toString(36);
           Store.crear({ id: id, nombre: nombre.value.trim(), curso: v.curso, cursoInfo: v.info, creado: Date.now() });
           Store.entrar(id, false); P = Store.prog(); Store.guardar(); irAvatar(true);
-        } }, ['Crear mi samurái'])
+        } }, ['Crear mi guerrero'])
       ])
     ]));
   }
@@ -173,32 +211,42 @@
   /* ---------- inicio ---------- */
   function inicio() {
     limpiar();
-    app.appendChild(barra('Dojo', function () { entrada(); }));
+    app.appendChild(barra('Inicio'));
     var r = rango(), sup = nivelesSuperados(P);
     var total = GAME_ORDER.length;
+    var camino = h('div', { class: 'camino' });
+    RANGOS.concat([RANGO_FINAL]).forEach(function (x, ix) {
+      var lograda = (x === RANGO_FINAL) ? !!(P.final && P.final.done) : sup >= x.n;
+      camino.appendChild(h('span', { class: 'cam-it' + (lograda ? ' on' : '') + (x.cinta === r.cinta ? ' act' : ''), title: x.cinta }, [
+        h('i', { style: 'background:' + x.color }), h('em', {}, [x.cinta])
+      ]));
+    });
     app.appendChild(h('div', { class: 'home-hero' }, [
       h('div', { class: 'home-av', html: avatarHTML() }),
       h('div', { class: 'home-info' }, [
         h('h2', {}, [Store.perfil().nombre.split(' ')[0] + ', ' + r.nombre]),
-        h('div', { class: 'belt-chip', style: 'background:' + r.color + ';color:' + (r.color === '#111111' || r.color === '#7a4a21' || r.color === '#2f6fd0' ? '#fff' : '#111') }, ['Cinturón ' + r.cinta.toLowerCase()]),
+        h('div', { class: 'belt-chip', style: 'background:' + r.color + ';color:' + (r.color === '#111111' || r.color === '#7a4a21' || r.color === '#2f6fd0' ? '#fff' : '#111') }, ['Escudo ' + r.cinta.toLowerCase()]),
         h('p', { class: 'muted' }, [sup + ' de ' + total + ' niveles superados · ' + P.xp + ' XP']),
         h('div', { class: 'progress' }, [h('i', { style: 'width:' + (sup / total * 100) + '%' })]),
+        camino,
         h('button', { class: 'btn ghost small', onclick: irAvatar }, ['Cambiar mi avatar'])
       ])
     ]));
     var modos = h('div', { class: 'modos' });
     function modo(icono, titulo, desc, fn, cls) {
       modos.appendChild(h('button', { class: 'modo ' + (cls || ''), onclick: function () { SFX.click(); fn(); } }, [
-        h('span', { class: 'm-ico' }, [icono]), h('span', { class: 'm-tit' }, [titulo]), h('span', { class: 'm-desc' }, [desc])
+        h('span', { class: 'm-agua', html: ICO(icono) }), h('span', { class: 'm-ico', html: ICO(icono) }), h('span', { class: 'm-tit' }, [titulo]), h('span', { class: 'm-desc' }, [desc])
       ]));
     }
-    modo('📜', 'Modo Estudio', 'Lee las ideas clave y repasa con tarjetas.', estudio);
-    modo('🥋', 'Modo Entrenamiento', 'Práctica libre y repaso de lo que más te cuesta.', entrenar);
-    modo('⛩', 'Modo Juego', 'Supera los niveles de las 3 unidades y llega a Samurái.', juego, 'principal');
-    modo('📝', 'Taller con nota', 'Solo en clase, con el código de tu profesor.', tallerMenu);
+    modo('estudio', 'Modo Estudio', 'Lee las ideas clave y repasa con tarjetas.', estudio);
+    modo('entrenar', 'Modo Entrenamiento', 'Práctica libre y repaso de lo que más te cuesta.', entrenar);
+    modo('juego', 'Modo Juego', 'Supera los niveles de las 3 unidades y llega a Guerrero del Pensamiento.', juego, 'principal');
+    modo('taller', 'Taller con nota', 'Solo en clase, con el código de tu profesor.', tallerMenu);
     app.appendChild(modos);
     app.appendChild(h('div', { class: 'row center' }, [
-      h('button', { class: 'btn ghost small', onclick: reporte }, ['Mi reporte y envío al profesor'])
+      h('button', { class: 'btn ghost small', onclick: reporte }, ['Mi reporte y envío al profesor']),
+      h('button', { class: 'btn ghost small solo-movil', onclick: function (e) { e.currentTarget.textContent = SFX.toggle() ? 'Sonido: no' : 'Sonido: sí'; } }, [SFX.isMute() ? 'Sonido: no' : 'Sonido: sí']),
+      h('button', { class: 'btn ghost small solo-movil', onclick: function () { entrada(); } }, ['Salir'])
     ]));
   }
 
@@ -209,7 +257,7 @@
     app.appendChild(barra('Modo Estudio', inicio));
     UNIDADES.forEach(function (u) {
       var panel = h('div', { class: 'panel unidad', style: 'border-color:' + u.color }, [h('h3', {}, [u.titulo]), h('p', { class: 'muted' }, [u.lema])]);
-      if (!unidadAbierta(u)) { panel.appendChild(h('p', { class: 'aviso' }, ['🔒 Esta unidad se abrirá cuando la veamos en clase.'])); app.appendChild(panel); return; }
+      if (!unidadAbierta(u)) { panel.appendChild(h('p', { class: 'aviso' }, ['Esta unidad se abrirá cuando la veamos en clase.'])); app.appendChild(panel); return; }
       var grid = h('div', { class: 'chips' });
       u.katas.forEach(function (k) {
         grid.appendChild(h('button', { class: 'chip', onclick: function () { SFX.click(); estudiarKata(k, u); } }, [KATAS[k].titulo]));
@@ -231,7 +279,7 @@
       card.appendChild(t);
     });
     card.appendChild(h('div', { class: 'row' }, [
-      h('button', { class: 'btn', onclick: function () { jugarItems(k.items.filter(function (i) { return i.t === 'opt'; }), { titulo: k.titulo, modo: 'practica', volver: function () { estudiarKata(kid, u); } }); } }, ['Practicar este kata'])
+      h('button', { class: 'btn', onclick: function () { jugarItems(k.items.filter(function (i) { return i.t === 'opt'; }), { titulo: k.titulo, modo: 'practica', volver: function () { estudiarKata(kid, u); } }); } }, ['Practicar este desafío'])
     ]));
     app.appendChild(card);
   }
@@ -266,7 +314,7 @@
     var checks = h('div', { class: 'chips' });
     UNIDADES.forEach(function (u) {
       var ab = unidadAbierta(u);
-      var b = h('button', { class: 'chip' + (seleccion[u.id] ? ' on' : ''), disabled: ab ? false : 'disabled', onclick: function () { seleccion[u.id] = !seleccion[u.id]; b.classList.toggle('on'); } }, [(ab ? '' : '🔒 ') + u.corto + ' · ' + u.titulo.split('·')[1].trim()]);
+      var b = h('button', { class: 'chip' + (seleccion[u.id] ? ' on' : ''), disabled: ab ? false : 'disabled', onclick: function () { seleccion[u.id] = !seleccion[u.id]; b.classList.toggle('on'); } }, [(ab ? '' : 'Cerrada · ') + u.corto + ' · ' + u.titulo.split('·')[1].trim()]);
       checks.appendChild(b);
     });
     panel.appendChild(checks);
@@ -300,15 +348,15 @@
   function juego() {
     limpiar();
     app.appendChild(barra('Modo Juego', inicio));
-    var idx = 0;
+    var idx = 0, actualMarcado = false;
     UNIDADES.forEach(function (u) {
       var panel = h('div', { class: 'panel unidad', style: 'border-color:' + u.color }, [h('h3', {}, [u.titulo]), h('p', { class: 'muted' }, [u.lema])]);
       var ruta = h('div', { class: 'ruta' });
       u.katas.forEach(function (kid) {
-        var i = idx++, ab = nivelAbierto(i), info = P.niv[kid], hecho = superado(kid);
-        var nodo = h('button', { class: 'nodo' + (hecho ? ' hecho' : '') + (ab ? '' : ' bloq'), disabled: ab ? false : 'disabled', onclick: function () { SFX.click(); nivelIntro(i); } }, [
-          h('span', { class: 'n-num' }, [ab ? String(i + 1) : '🔒']),
-          h('span', { class: 'n-tit' }, [KATAS[kid].titulo.replace(/^Kata \d · /, '')]),
+        var i = idx++, ab = nivelAbierto(i), info = P.niv[kid], hecho = superado(kid), actual = ab && !hecho && !actualMarcado; if (actual) actualMarcado = true;
+        var nodo = h('button', { class: 'nodo' + (actual ? ' actual' : '') + (hecho ? ' hecho' : '') + (ab ? '' : ' bloq'), disabled: ab ? false : 'disabled', onclick: function () { SFX.click(); nivelIntro(i); } }, [
+          ab ? h('span', { class: 'n-num' }, [String(i + 1)]) : h('span', { class: 'n-num', html: ICO('candado') }),
+          h('span', { class: 'n-tit' }, [KATAS[kid].titulo.replace(/^Desafío \d · /, '')]),
           h('span', { class: 'n-est' }, [hecho ? estrellas(info.stars) : (ab ? 'Por superar' : '')])
         ]);
         ruta.appendChild(nodo);
@@ -317,10 +365,10 @@
     });
     var ab = jefeAbierto();
     app.appendChild(h('div', { class: 'panel jefe' + (ab ? '' : ' bloq') }, [
-      h('h3', {}, ['👹 Prueba del Maestro']),
-      h('p', { class: 'muted' }, ['18 preguntas de las 3 unidades. Necesitas 80% para recibir el cinturón negro y el título de Samurái del Pensamiento.']),
+      h('h3', {}, ['Prueba del Maestro']),
+      h('p', { class: 'muted' }, ['18 preguntas de las 3 unidades. Necesitas 80% para recibir el escudo negro y el título de Guerrero del Pensamiento.']),
       ab ? h('button', { class: 'btn big', onclick: function () { pruebaMaestro(); } }, [P.final && P.final.done ? 'Repetir la prueba' : 'Enfrentar al Maestro'])
-         : h('p', { class: 'aviso' }, ['🔒 Supera los ' + GAME_ORDER.length + ' niveles para desbloquearla (' + nivelesSuperados(P) + '/' + GAME_ORDER.length + ').'])
+         : h('p', { class: 'aviso' }, ['Supera los ' + GAME_ORDER.length + ' niveles para desbloquearla (' + nivelesSuperados(P) + '/' + GAME_ORDER.length + ').'])
     ]));
   }
   function nivelIntro(i) {
@@ -328,7 +376,7 @@
     var e = GAME_ORDER[i], k = KATAS[e.k], info = P.niv[e.k];
     app.appendChild(barra('Nivel ' + (i + 1), juego));
     var card = h('div', { class: 'panel' }, [
-      h('h2', {}, [k.titulo]), h('div', { class: 'intro', html: k.intro }),
+      h('h2', {}, [k.titulo.replace(/^Desafío \d · /, '')]), h('div', { class: 'intro', html: k.intro }),
       h('p', { class: 'muted' }, [info ? 'Tu mejor resultado: ' + info.best + '% ' + estrellas(info.stars) : 'Necesitas 70% para superar el nivel.'])
     ]);
     card.appendChild(h('div', { class: 'row' }, [
@@ -339,7 +387,7 @@
   function nivelJugar(i) {
     var e = GAME_ORDER[i], k = KATAS[e.k];
     jugarItems(k.items.filter(function (x) { return x.t === 'opt'; }), {
-      titulo: k.titulo, modo: 'nivel', kata: e.k, idx: i, umbral: 70, volver: juego
+      titulo: 'Nivel ' + (i + 1) + ' · ' + k.titulo.replace(/^Desafío \d · /, ''), modo: 'nivel', kata: e.k, idx: i, umbral: 70, volver: juego
     });
   }
   function pruebaMaestro() {
@@ -361,7 +409,7 @@
       var top = h('div', { class: 'quiz-top' }, [
         h('button', { class: 'btn small ghost', onclick: function () { if (confirm('¿Salir? Perderás el avance de esta ronda.')) cfg.volver(); } }, ['✕']),
         h('div', { class: 'qprog' }, [h('i', { style: 'width:' + (est.i / Q.length * 100) + '%' })]),
-        h('div', { class: 'combo' + (est.combo >= 2 ? ' on' : '') }, ['🔥 x' + est.combo])
+        h('div', { class: 'combo' + (est.combo >= 2 ? ' on' : '') }, ['Racha ×' + est.combo])
       ]);
       var card = h('div', { class: 'panel quiz' }, [
         h('p', { class: 'muted small' }, [cfg.titulo + ' · ' + (est.i + 1) + ' de ' + Q.length]),
@@ -374,7 +422,7 @@
         var b = h('button', { class: 'opt', onclick: function () { elegir(oi, b); } }, [it.opts[oi]]);
         botones.push({ oi: oi, b: b }); cont.appendChild(b);
       });
-      var pistaBtn = h('button', { class: 'link', onclick: function () { usoPista = true; pistaBtn.replaceWith(h('p', { class: 'hint' }, ['💡 ' + it.pista])); } }, ['Pedir una pista']);
+      var pistaBtn = h('button', { class: 'link', onclick: function () { usoPista = true; pistaBtn.replaceWith(h('p', { class: 'hint' }, ['Pista: ' + it.pista])); } }, ['Pedir una pista']);
       function elegir(oi, btn) {
         if (resp !== null) return; resp = oi;
         var ok = oi === it.ok;
@@ -388,7 +436,7 @@
           var g = 10 + Math.min(est.combo - 1, 5) * 2 - (usoPista ? 4 : 0); est.xp += g;
           SFX.slash(); setTimeout(function () { est.combo >= 3 ? SFX.combo(est.combo) : SFX.ok(); }, 120);
           FX.fromEl(btn, 26);
-          fb.appendChild(h('p', { class: 'fb ok' }, ['✔ ¡Corte limpio! +' + g + ' XP']));
+          fb.appendChild(h('p', { class: 'fb ok' }, ['✔ ¡Golpe certero! +' + g + ' XP']));
         } else {
           est.combo = 0; s.ko++; s.b = 0; SFX.bad(); FX.shake(card);
           fb.appendChild(h('p', { class: 'fb bad' }, ['✘ Casi. La respuesta correcta está marcada.']));
@@ -424,7 +472,7 @@
       function mostrar() {
         limpiar();
         var card = h('div', { class: 'panel hero-res' }, [
-          h('h1', {}, [cfg.modo === 'nivel' || cfg.modo === 'jefe' ? (pasa ? '¡Nivel superado!' : 'Aún no, samurái') : 'Ronda terminada']),
+          h('h1', {}, [cfg.modo === 'nivel' || cfg.modo === 'jefe' ? (pasa ? '¡Nivel superado!' : 'Aún no, guerrero') : 'Ronda terminada']),
           h('div', { class: 'big-pct' }, [pct + '%']),
           (cfg.modo === 'nivel' || cfg.modo === 'jefe') ? h('div', { class: 'stars' }, [pasa ? estrellas(cfg.modo === 'jefe' ? 3 : stars) : '☆☆☆']) : null,
           h('p', {}, [est.ok + ' de ' + Q.length + ' correctas · mejor racha ' + est.mejor + ' · +' + (est.xp + extra) + ' XP']),
@@ -436,10 +484,10 @@
         if (cfg.modo === 'nivel' && pasa && cfg.idx + 1 < GAME_ORDER.length && nivelAbierto(cfg.idx + 1)) row.appendChild(h('button', { class: 'btn', onclick: function () { nivelIntro(cfg.idx + 1); } }, ['Siguiente nivel →']));
         card.appendChild(row); app.appendChild(card);
         if (pasa) { SFX.levelUp(); FX.burst(window.innerWidth / 2, 200, 80); }
-        if (nivelJugador(P.xp) > nivAntes) setTimeout(function () { toast('⬆ ¡Subiste al nivel ' + nivelJugador(P.xp) + '!'); }, 400);
+        if (nivelJugador(P.xp) > nivAntes) setTimeout(function () { toast('▲ ¡Subiste al nivel ' + nivelJugador(P.xp) + '!'); }, 400);
       }
       if (nuevoFinal) ceremoniaFinal(mostrar);
-      else if (r1.cinta !== r0.cinta) ceremoniaCinturon(r1, mostrar);
+      else if (r1.cinta !== r0.cinta) ceremoniaEscudo(r1, mostrar);
       else mostrar();
     }
     pinta();
@@ -447,12 +495,12 @@
   function toast(t) { var d = h('div', { class: 'toast' }, [t]); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2800); }
 
   function overlay(cont) { var o = h('div', { class: 'overlay' }, [cont]); document.body.appendChild(o); return o; }
-  function ceremoniaCinturon(r, despues) {
+  function ceremoniaEscudo(r, despues) {
     SFX.gong(); setTimeout(SFX.levelUp, 700); FX.flash(); FX.petals(80);
     var o = overlay(h('div', { class: 'cere' }, [
-      h('p', { class: 'kanji' }, ['昇段']), h('h1', {}, ['¡Nuevo cinturón!']),
+      h('div', { class: 'cere-emb', html: EMBLEMA(true) }), h('h1', {}, ['¡Nuevo escudo!']),
       h('div', { class: 'cere-av', html: avatarHTML() }),
-      h('div', { class: 'belt-chip big', style: 'background:' + r.color + ';color:' + (['#111111', '#7a4a21', '#2f6fd0'].indexOf(r.color) >= 0 ? '#fff' : '#111') }, ['Cinturón ' + r.cinta.toLowerCase()]),
+      h('div', { class: 'belt-chip big', style: 'background:' + r.color + ';color:' + (['#111111', '#7a4a21', '#2f6fd0'].indexOf(r.color) >= 0 ? '#fff' : '#111') }, ['Escudo ' + r.cinta.toLowerCase()]),
       h('h2', {}, [r.nombre]),
       h('button', { class: 'btn', onclick: function () { o.remove(); despues(); } }, ['Continuar'])
     ]));
@@ -461,12 +509,12 @@
     SFX.gong(); setTimeout(SFX.fanfare, 600); FX.flash(); FX.petals(160);
     var nombre = Store.perfil().nombre;
     var o = overlay(h('div', { class: 'cere final' }, [
-      h('p', { class: 'kanji' }, ['侍']), h('h1', {}, ['SAMURÁI DEL PENSAMIENTO']),
+      h('div', { class: 'cere-emb', html: EMBLEMA(true) }), h('h1', {}, ['GUERRERO DEL PENSAMIENTO']),
       h('div', { class: 'cere-av', html: avatarHTML({ aura: true }) }),
       h('p', { class: 'lead' }, [nombre + ' ha recorrido el camino de la pregunta, el mapa del ser humano y la vida buena.']),
       h('p', { class: 'muted' }, ['«Solo el que se asombra, pregunta; y solo el que pregunta, busca la verdad».']),
       h('div', { class: 'row center' }, [
-        h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, ['🖨 Imprimir diploma']),
+        h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, ['Imprimir diploma']),
         h('button', { class: 'btn', onclick: function () { o.remove(); despues(); } }, ['Continuar'])
       ])
     ]));
@@ -483,19 +531,20 @@
     function fila(titulo, nodos) { panel.appendChild(h('div', { class: 'av-row' }, [h('span', { class: 'av-lab' }, [titulo]), h('div', { class: 'swatches' }, nodos)])); }
     function sw(color, activo, fn, title) { var b = h('button', { class: 'sw' + (activo ? ' on' : ''), style: 'background:' + color, title: title || '', onclick: function () { fn(); SFX.click(); irAvatar(primeraVez); } }); return b; }
     fila('Piel', AVATAR.PIEL.map(function (c, i) { return sw(c, P.avatar.piel === i, function () { P.avatar.piel = i; save(); }); }));
-    fila('Kimono', AVATAR.KIMONO.map(function (k, i) { return sw(k.c, P.avatar.kimono === i, function () { P.avatar.kimono = i; save(); }, k.n); }));
+    fila('Túnica', AVATAR.TUNICA.map(function (k, i) { return sw(k.c, P.avatar.tunica === i, function () { P.avatar.tunica = i; save(); }, k.n); }));
     fila('Cabello', AVATAR.PELO.map(function (k, i) { return sw(k.c, P.avatar.pelo === i, function () { P.avatar.pelo = i; save(); }, k.n); }));
+    panel.appendChild(h('div', { class: 'av-row' }, [h('span', { class: 'av-lab' }, ['Peinado']), h('div', { class: 'chips' }, [['Corto', false], ['Largo', true]].map(function (q) { return h('button', { class: 'chip' + (!!P.avatar.largo === q[1] ? ' on' : ''), onclick: function () { P.avatar.largo = q[1]; save(); SFX.click(); irAvatar(primeraVez); } }, [q[0]]); }))]));
     var accs = AVATAR.ACCS.map(function (a) {
       var lib = accDesbloqueado(a);
-      return h('button', { class: 'chip' + (P.avatar.acc === a.id ? ' on' : ''), disabled: lib ? false : 'disabled', onclick: function () { P.avatar.acc = a.id; save(); SFX.click(); irAvatar(primeraVez); } }, [(lib ? '' : '🔒 ') + a.n + (lib ? '' : ' (' + a.xp + ' XP)')]);
+      return h('button', { class: 'chip' + (P.avatar.acc === a.id ? ' on' : ''), disabled: lib ? false : 'disabled', onclick: function () { P.avatar.acc = a.id; save(); SFX.click(); irAvatar(primeraVez); } }, ['' + a.n + (lib ? '' : ' (' + a.xp + ' XP)')]);
     });
     panel.appendChild(h('div', { class: 'av-row' }, [h('span', { class: 'av-lab' }, ['Accesorio']), h('div', { class: 'chips' }, accs)]));
-    var katLib = nivelesSuperados(P) >= 17;
-    panel.appendChild(h('div', { class: 'av-row' }, [h('span', { class: 'av-lab' }, ['Katana']), h('div', { class: 'chips' }, [
-      h('button', { class: 'chip' + (P.avatar.katana ? ' on' : ''), disabled: katLib ? false : 'disabled', onclick: function () { P.avatar.katana = !P.avatar.katana; save(); irAvatar(primeraVez); } }, [(katLib ? '' : '🔒 ') + (P.avatar.katana ? 'Guardar katana' : 'Llevar katana') + (katLib ? '' : ' (supera 17 niveles)')])
+    var espLib = nivelesSuperados(P) >= 17;
+    panel.appendChild(h('div', { class: 'av-row' }, [h('span', { class: 'av-lab' }, ['Espada']), h('div', { class: 'chips' }, [
+      h('button', { class: 'chip' + (P.avatar.espada ? ' on' : ''), disabled: espLib ? false : 'disabled', onclick: function () { P.avatar.espada = !P.avatar.espada; save(); irAvatar(primeraVez); } }, ['' + (P.avatar.espada ? 'Guardar espada' : 'Llevar espada') + (espLib ? '' : ' (supera 17 niveles)')])
     ])]));
-    panel.appendChild(h('p', { class: 'muted small' }, ['Tu cinta cambia de color cuando subes de cinturón. El aura dorada es solo para los Samuráis del Pensamiento.']));
-    panel.appendChild(h('button', { class: 'btn', onclick: inicio }, [primeraVez ? 'Entrar al dojo' : 'Listo']));
+    panel.appendChild(h('p', { class: 'muted small' }, ['Tu armadura crece con cada escudo: coraza con el amarillo, hombreras con el naranja, bordes de oro con el verde y capa con el azul. El aura dorada es solo para los Guerreros del Pensamiento.']));
+    panel.appendChild(h('button', { class: 'btn', onclick: inicio }, [primeraVez ? 'Entrar' : 'Listo']));
     app.appendChild(h('div', { class: 'av-layout' }, [prev, panel]));
   }
 
@@ -575,7 +624,7 @@
         if (ks.done) box.appendChild(h('p', { class: 'why' }, [(good ? '✔ ' : '✘ ') + it.why + ' (' + fmt(itemPts(ks, i)) + ' pt)']));
         else if (wrong) { box.classList.add('revisar'); box.appendChild(h('p', { class: 'why warn' }, ['Esta no es correcta. Tienes un segundo intento (vale la mitad).'])); }
         if (!ks.done && !locked) {
-          if (ks.hint[i]) box.appendChild(h('p', { class: 'hint' }, ['💡 ' + it.pista + ' (−0,25)']));
+          if (ks.hint[i]) box.appendChild(h('p', { class: 'hint' }, ['Pista: ' + it.pista + ' (−0,25)']));
           else box.appendChild(h('button', { class: 'link', onclick: function () { ks.hint[i] = true; save(); tallerRender(id); } }, ['Pedir una pista (−0,25 pt)']));
         }
       } else {
@@ -590,10 +639,10 @@
     card.appendChild(err);
     if (ks.done) {
       var r = kataAuto(kid, ks);
-      card.appendChild(h('p', { class: 'score' }, ['Kata completado: ' + fmt(r.pts) + ' de ' + r.max + ' puntos automáticos.']));
-      card.appendChild(h('div', { class: 'row' }, [h('button', { class: 'btn', onclick: function () { ts.cur++; save(); tallerRender(id); } }, [ts.cur === t.katas.length - 1 ? 'Entregar taller' : 'Siguiente kata →'])]));
+      card.appendChild(h('p', { class: 'score' }, ['Desafío completado: ' + fmt(r.pts) + ' de ' + r.max + ' puntos automáticos.']));
+      card.appendChild(h('div', { class: 'row' }, [h('button', { class: 'btn', onclick: function () { ts.cur++; save(); tallerRender(id); } }, [ts.cur === t.katas.length - 1 ? 'Entregar taller' : 'Siguiente desafío →'])]));
     } else {
-      card.appendChild(h('div', { class: 'row' }, [h('button', { class: 'btn', onclick: function () { tallerComprobar(id, kid, k, ks, err); } }, [ks.attempt === 1 ? 'Comprobar kata' : 'Comprobar correcciones'])]));
+      card.appendChild(h('div', { class: 'row' }, [h('button', { class: 'btn', onclick: function () { tallerComprobar(id, kid, k, ks, err); } }, [ks.attempt === 1 ? 'Comprobar desafío' : 'Comprobar correcciones'])]));
     }
     app.appendChild(card);
   }
@@ -632,7 +681,7 @@
       h('p', { class: 'lead' }, [fmt(a.pts) + ' de ' + mx.auto + ' puntos en las preguntas automáticas (' + Math.round(a.pts / mx.auto * 100) + '%).']),
       h('p', { class: 'muted' }, ['Tu profesor aún debe corregir tus respuestas escritas (hasta ' + mx.open + ' puntos más) y te entregará tu nota.'])
     ]);
-    var tabla = h('table', { class: 'tabla' }, [h('tr', {}, [h('th', {}, ['Kata']), h('th', {}, ['Puntos'])])]);
+    var tabla = h('table', { class: 'tabla' }, [h('tr', {}, [h('th', {}, ['Desafío']), h('th', {}, ['Puntos'])])]);
     t.katas.forEach(function (kid) { var r = kataAuto(kid, P.talleres[id].katas[kid]); tabla.appendChild(h('tr', {}, [h('td', {}, [KATAS[kid].titulo]), h('td', {}, [fmt(r.pts) + ' / ' + r.max])])); });
     card.appendChild(tabla);
     card.appendChild(h('p', {}, ['Ahora entrega tu reporte: ' + (G.disponible() && Store.id().indexOf('g_') === 0 ? 'envíalo a tu profesor desde "Mi reporte".' : 'descárgalo y súbelo a Classroom, como te indique tu profesor.')]));
@@ -676,14 +725,14 @@
       h('h2', {}, ['Mi reporte para el profesor']),
       h('p', {}, ['Incluye tu avance en el Juego y, si ya los rendiste, tus talleres con nota. Lo que practicas en casa nunca baja tu nota.']),
       h('ul', {}, [
-        h('li', {}, [rep.progreso.niveles + ' de ' + rep.progreso.nivelesTotal + ' niveles superados · cinturón ' + rep.progreso.cinta.toLowerCase()]),
+        h('li', {}, [rep.progreso.niveles + ' de ' + rep.progreso.nivelesTotal + ' niveles superados · escudo ' + rep.progreso.cinta.toLowerCase()]),
         h('li', {}, [Object.keys(rep.talleres).filter(function (k) { return rep.talleres[k].fin; }).length + ' talleres entregados'])
       ])
     ]);
     panel.appendChild(h('div', { class: 'row' }, [
       h('button', { class: 'btn', onclick: function () {
         var blob = new Blob([JSON.stringify(rep, null, 1)], { type: 'application/json' });
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'samurais-reporte-' + slug(rep.usuario.nombre) + '.json';
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'guerreros-reporte-' + slug(rep.usuario.nombre) + '.json';
         document.body.appendChild(a); a.click(); a.remove();
       } }, ['⬇ Descargar mi reporte']),
       logueado ? h('button', { class: 'btn', onclick: function () {
