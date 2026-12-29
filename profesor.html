@@ -2,6 +2,23 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+/* La app se mudó a prendi2.github.io. Si este navegador guarda avance o cursos, no se redirige: solo se avisa. */
+(function () {
+  if (location.hostname !== 'agazmuri-ui.github.io') return;
+  var datos = false, pag = location.pathname.split('/').pop();
+  try { datos = ["samurais8_perfiles","samurais8_prof_cursos","samurais8_prof_corr","samurais8_prof_yo"].some(function (k) { return (localStorage.getItem(k) || '').length > 2; }); } catch (e) {}
+  var nueva = 'https://prendi2.github.io/guerreros/' + (pag === 'index.html' ? '' : pag) + location.search + location.hash;
+  if (!datos) { location.replace(nueva); return; }
+  addEventListener('DOMContentLoaded', function () {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff6d6;color:#222;padding:10px 16px;font:16px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 -2px 10px rgba(0,0,0,.4)';
+    d.innerHTML = 'Esta app cambió de dirección. Lo guardado en este navegador sigue aquí. <a style="color:#8a1c14;font-weight:700">Ir a la dirección nueva</a>';
+    d.querySelector('a').href = nueva;
+    document.documentElement.appendChild(d);
+  });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel del profesor · 8° Guerreros del Pensamiento</title>
 <link rel="icon" type="image/svg+xml" href="img/logo-guerreros-icono.svg?v=2026122914">
